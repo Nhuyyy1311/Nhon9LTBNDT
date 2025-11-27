@@ -1,0 +1,457 @@
+import java.util.*;
+
+public class Main {
+
+    static ArrayList<Student> students = new ArrayList<>();
+    static ArrayList<Task> tasks = new ArrayList<>();
+    static ArrayList<Schedule> schedules = new ArrayList<>();
+    static ArrayList<StudyGroup> groups = new ArrayList<>();
+
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        seedData();
+        mainMenu();
+    }
+
+    public static void header(String title) {
+        System.out.println("\n============================================");
+        System.out.println("           " + title);
+        System.out.println("============================================");
+    }
+
+    public static void mainMenu() {
+        while (true) {
+            header("DNU STUDY PLANNER - MAIN MENU");
+            System.out.println("1. Quan ly Sinh vien");
+            System.out.println("2. Quan ly Nhiem vu (TASK)");
+            System.out.println("3. Quan ly Lich hoc (SCHEDULE)");
+            System.out.println("4. Quan ly Nhom hoc (STUDY GROUP)");
+            System.out.println("5. Bang dieu khien (DASHBOARD)");
+            System.out.println("0. Thoat");
+            System.out.print("Chon: ");
+
+            String c = sc.nextLine();
+
+            switch (c) {
+                case "1":
+                    studentMenu();
+                    break;
+                case "2":
+                    taskMenu();
+                    break;
+                case "3":
+                    scheduleMenu();
+                    break;
+                case "4":
+                    groupMenu();
+                    break;
+                case "5":
+                    dashboard();
+                    break;
+                case "0":
+                    System.out.println("Tam biet!");
+                    return;
+                default:
+                    System.out.println("Lua chon khong hop le!");
+            }
+        }
+    }
+
+    // ================= STUDENT MENU ==================
+    public static void studentMenu() {
+        while (true) {
+            header("QUAN LY SINH VIEN");
+            System.out.println("1. Xem danh sach sinh vien");
+            System.out.println("2. Them sinh vien");
+            System.out.println("3. Xoa sinh vien");
+            System.out.println("4. Quay lai");
+            System.out.print("Chon: ");
+
+            String c = sc.nextLine();
+
+            if (c.equals("1")) {
+                students.forEach(System.out::println);
+
+            } else if (c.equals("2")) {
+                System.out.print("Nhap ID: ");
+                String id = sc.nextLine();
+                System.out.print("Nhap ma SV: ");
+                String code = sc.nextLine();
+                System.out.print("Nhap ten: ");
+                String name = sc.nextLine();
+                students.add(new Student(id, code, name));
+                System.out.println("Da them sinh vien!");
+
+            } else if (c.equals("3")) {
+                System.out.print("Nhap ma SV can xoa: ");
+                String code = sc.nextLine();
+                students.removeIf(s -> s.getCode().equals(code));
+                System.out.println("Da xoa!");
+
+            } else if (c.equals("4"))
+                return;
+            else
+                System.out.println("Sai lua chon!");
+        }
+    }
+
+    // ================= TASK MENU ==================
+    public static void taskMenu() {
+        while (true) {
+            header("QUAN LY NHIEM VU");
+            System.out.println("1. Xem nhiem vu");
+            System.out.println("2. Them nhiem vu");
+            System.out.println("3. Cap nhat tien do");
+            System.out.println("4. Gan nhiem vu cho SV");
+            System.out.println("5. Xoa nhiem vu");
+            System.out.println("6. Quay lai");
+            System.out.print("Chon: ");
+
+            String c = sc.nextLine();
+
+            if (c.equals("1")) {
+                tasks.forEach(System.out::println);
+
+            } else if (c.equals("2")) {
+                System.out.print("ID: ");
+                String id = sc.nextLine();
+                System.out.print("Tieu de: ");
+                String title = sc.nextLine();
+                System.out.print("Tien do (0-100): ");
+                int p = Integer.parseInt(sc.nextLine());
+                tasks.add(new Task(id, title, p));
+                System.out.println("Da them!");
+
+            } else if (c.equals("3")) {
+                System.out.print("ID task: ");
+                String id = sc.nextLine();
+                for (Task t : tasks) {
+                    if (t.getId().equals(id)) {
+                        System.out.print("Tien do moi: ");
+                        t.setProgress(Integer.parseInt(sc.nextLine()));
+                        System.out.println("Da cap nhat!");
+                    }
+                }
+
+            } else if (c.equals("4")) {
+                System.out.print("ID task: ");
+                String id = sc.nextLine();
+                Task tt = null;
+
+                for (Task t : tasks)
+                    if (t.getId().equals(id))
+                        tt = t;
+
+                if (tt == null) {
+                    System.out.println("Task khong ton tai.");
+                    continue;
+                }
+
+                System.out.print("Ma SV: ");
+                String code = sc.nextLine();
+
+                for (Student s : students) {
+                    if (s.getCode().equals(code)) {
+                        s.addTask(tt);
+                        System.out.println("Da gan nhiem vu!");
+                    }
+                }
+
+            } else if (c.equals("5")) {
+                System.out.print("ID can xoa: ");
+                String id = sc.nextLine();
+                tasks.removeIf(t -> t.getId().equals(id));
+                System.out.println("Da xoa!");
+
+            } else if (c.equals("6"))
+                return;
+            else
+                System.out.println("Sai!");
+        }
+    }
+
+    // ================= SCHEDULE MENU ==================
+    public static void scheduleMenu() {
+        while (true) {
+            header("QUAN LY LICH HOC");
+            System.out.println("1. Xem lich");
+            System.out.println("2. Them lich");
+            System.out.println("3. Gan lich cho SV");
+            System.out.println("4. Quay lai");
+            System.out.print("Chon: ");
+
+            String c = sc.nextLine();
+
+            if (c.equals("1")) {
+                schedules.forEach(System.out::println);
+
+            } else if (c.equals("2")) {
+                System.out.print("ID: ");
+                String id = sc.nextLine();
+                System.out.print("Ngay: ");
+                String date = sc.nextLine();
+                System.out.print("Mon: ");
+                String subject = sc.nextLine();
+
+                schedules.add(new Schedule(id, date, subject));
+                System.out.println("Da them!");
+
+            } else if (c.equals("3")) {
+                System.out.print("ID lich: ");
+                String sid = sc.nextLine();
+                Schedule ss = null;
+
+                for (Schedule s : schedules)
+                    if (s.getId().equals(sid))
+                        ss = s;
+
+                if (ss == null) {
+                    System.out.println("Khong co lich.");
+                    continue;
+                }
+
+                System.out.print("Ma SV: ");
+                String code = sc.nextLine();
+
+                for (Student st : students) {
+                    if (st.getCode().equals(code)) {
+                        st.addSchedule(ss);
+                        System.out.println("Da gan lich!");
+                    }
+                }
+
+            } else if (c.equals("4"))
+                return;
+            else
+                System.out.println("Sai!");
+        }
+    }
+
+    // ================= GROUP MENU ==================
+    public static void groupMenu() {
+        while (true) {
+            header("QUAN LY NHOM HOC");
+            System.out.println("1. Xem nhom");
+            System.out.println("2. Tao nhom");
+            System.out.println("3. Them SV vao nhom");
+            System.out.println("4. Xoa SV khoi nhom");
+            System.out.println("5. Quay lai");
+            System.out.print("Chon: ");
+
+            String c = sc.nextLine();
+
+            if (c.equals("1")) {
+                groups.forEach(System.out::println);
+
+            } else if (c.equals("2")) {
+                System.out.print("ID: ");
+                String id = sc.nextLine();
+                System.out.print("Ten nhom: ");
+                String name = sc.nextLine();
+                groups.add(new StudyGroup(id, name));
+                System.out.println("Da tao nhom!");
+
+            } else if (c.equals("3")) {
+                System.out.print("ID nhom: ");
+                String gid = sc.nextLine();
+                StudyGroup g = null;
+
+                for (StudyGroup gr : groups)
+                    if (gr.getId().equals(gid))
+                        g = gr;
+
+                if (g == null) {
+                    System.out.println("Khong co nhom.");
+                    continue;
+                }
+
+                System.out.print("Ma SV: ");
+                String code = sc.nextLine();
+
+                for (Student st : students) {
+                    if (st.getCode().equals(code)) {
+                        g.addMember(st);
+                        System.out.println("Da them!");
+                    }
+                }
+
+            } else if (c.equals("4")) {
+                System.out.print("ID nhom: ");
+                String gid = sc.nextLine();
+                StudyGroup g = null;
+
+                for (StudyGroup gr : groups)
+                    if (gr.getId().equals(gid))
+                        g = gr;
+
+                if (g == null) {
+                    System.out.println("Khong co nhom.");
+                    continue;
+                }
+
+                System.out.print("Ma SV can xoa: ");
+                String code = sc.nextLine();
+                g.removeMember(code);
+                System.out.println("Da xoa!");
+
+            } else if (c.equals("5"))
+                return;
+            else
+                System.out.println("Sai!");
+        }
+    }
+
+    // ================= DASHBOARD ==================
+    public static void dashboard() {
+        header("DASHBOARD");
+        System.out.println("Tong so sinh vien: " + students.size());
+        System.out.println("Tong so nhiem vu: " + tasks.size());
+        System.out.println("Tong so lich hoc: " + schedules.size());
+        System.out.println("Tong so nhom hoc: " + groups.size());
+    }
+
+    // =============== SEED DATA ===============
+    public static void seedData() {
+        Student s1 = new Student("1", "SV001", "Nguyen Van A");
+        Student s2 = new Student("2", "SV002", "Tran B");
+        students.add(s1);
+        students.add(s2);
+
+        Task t1 = new Task("T1", "Hoan thanh chuong 1", 100);
+        Task t2 = new Task("T2", "Lam bai tap OOP", 60);
+        tasks.add(t1);
+        tasks.add(t2);
+        s1.addTask(t1);
+        s1.addTask(t2);
+
+        Schedule sch1 = new Schedule("S1", "21/11/2025", "Lap trinh Java");
+        schedules.add(sch1);
+        s1.addSchedule(sch1);
+
+        StudyGroup g1 = new StudyGroup("G1", "Nhom 1 - ICT DNU");
+        g1.addMember(s1);
+        g1.addMember(s2);
+        groups.add(g1);
+    }
+}
+
+// ============= CLASS DEFINITIONS =============
+
+class User {
+    protected String id;
+    protected String name;
+
+    public User() {
+    }
+
+    public User(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+
+class Student extends User {
+    private String code;
+    ArrayList<Task> tasks = new ArrayList<>();
+    ArrayList<Schedule> schedules = new ArrayList<>();
+
+    public Student(String id, String code, String name) {
+        super(id, name);
+        this.code = code;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void addTask(Task t) {
+        tasks.add(t);
+    }
+
+    public void addSchedule(Schedule s) {
+        schedules.add(s);
+    }
+
+    @Override
+    public String toString() {
+        return "[" + code + "] " + name;
+    }
+}
+
+class Task {
+    private String id;
+    private String title;
+    private int progress;
+
+    public Task(String id, String title, int progress) {
+        this.id = id;
+        this.title = title;
+        this.progress = progress;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setProgress(int p) {
+        this.progress = p;
+    }
+
+    @Override
+    public String toString() {
+        return id + " | " + title + " | " + progress + "%";
+    }
+}
+
+class Schedule {
+    private String id;
+    private String date;
+    private String subject;
+
+    public Schedule(String id, String date, String subject) {
+        this.id = id;
+        this.date = date;
+        this.subject = subject;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    @Override
+    public String toString() {
+        return id + " | " + date + " | " + subject;
+    }
+}
+
+class StudyGroup {
+    private String id;
+    private String name;
+    ArrayList<Student> members = new ArrayList<>();
+
+    public StudyGroup(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void addMember(Student s) {
+        members.add(s);
+    }
+
+    public void removeMember(String code) {
+        members.removeIf(m -> m.getCode().equals(code));
+    }
+
+    @Override
+    public String toString() {
+        String list = "";
+        for (Student s : members)
+            list += s.name + ", ";
+        return id + " | " + name + " | " + list;
+    }
+}
